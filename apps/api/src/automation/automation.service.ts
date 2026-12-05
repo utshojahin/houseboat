@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Inject,
   Injectable,
   Logger,
@@ -167,12 +168,17 @@ export class AutomationService {
       `Received brief job callback for ${dto.jobId} (status=${dto.status})${correlationSuffix()}`,
     );
 
+    const sanitizedExtractedData =
+      dto.extractedData !== undefined
+        ? this.sanitizeExtractedData(dto.extractedData)
+        : undefined;
+
     const updated = await this.prisma.aIJob.update({
       where: { id: dto.jobId },
       data: {
         status: dto.status,
-        ...(dto.extractedData !== undefined
-          ? { extractedData: dto.extractedData as Prisma.InputJsonValue }
+        ...(sanitizedExtractedData !== undefined
+          ? { extractedData: sanitizedExtractedData as Prisma.InputJsonValue }
           : {}),
         errorMessage:
           dto.status === AIJobStatus.FAILED
@@ -187,9 +193,9 @@ export class AutomationService {
 
     if (
       dto.status === AIJobStatus.COMPLETED &&
-      dto.extractedData !== undefined
+      sanitizedExtractedData !== undefined
     ) {
-      await this.persistCallbackSuggestion(dto.jobId, dto.extractedData);
+      await this.persistCallbackSuggestion(dto.jobId, sanitizedExtractedData);
     }
 
     return { job: updated };
@@ -353,6 +359,37 @@ export class AutomationService {
     ) {
       throw new UnauthorizedException('Invalid webhook secret.');
     }
+  }
+
+  private sanitizeExtractedData(
+    input: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const serialized = JSON.stringify(input);
+    if (serialized.length > 65536) {
+      throw new BadRequestException(
+        'Extracted payload exceeds maximum allowed size (64 KB).',
+      );
+    }
+
+    const cleanValue = (val: unknown, depth = 0): unknown => {
+      if (depth > 8) return null;
+      if (Array.isArray(val)) {
+        return val.map((item) => cleanValue(item, depth + 1));
+      }
+      if (val && typeof val === 'object') {
+        const out: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(val)) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+            continue;
+          }
+          out[k] = cleanValue(v, depth + 1);
+        }
+        return out;
+      }
+      return val;
+    };
+
+    return cleanValue(input) as Record<string, unknown>;
   }
 
   private deriveIdempotencyKey(

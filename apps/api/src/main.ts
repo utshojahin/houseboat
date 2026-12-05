@@ -31,6 +31,7 @@ async function bootstrap(): Promise<void> {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter());
+  app.enableShutdownHooks();
 
   await app.listen(env.apiPort);
   Logger.log(

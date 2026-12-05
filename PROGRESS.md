@@ -1,9 +1,9 @@
 # Build Progress
 
-**Overall:** `[■■■■■■■■■□] 90%` (13/16 prompts complete)  
-**Current phase:** 13 End-to-end integration (DONE)  
-**Last completed prompt:** `prompts/13_13_END_TO_END_INTEGRATION.md`  
-**Next prompt:** `prompts/14_14_TESTING_SECURITY_AND_QUALITY.md`
+**Overall:** `[■■■■■■■■■■] 100%` (16/16 prompts complete)  
+**Current phase:** 16 Internship report evidence pack (DONE)  
+**Last completed prompt:** `prompts/16_16_INTERNSHIP_REPORT_EVIDENCE_PACK.md`  
+**Next prompt:** All 16 staged build prompts complete.
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
@@ -19,9 +19,9 @@
 - [x] 11 AI client-brief processing
 - [x] 12 Human approval and task creation
 - [x] 13 Integration and end-to-end workflow
-- [ ] 14 Testing, security and quality
-- [ ] 15 Deployment and handover
-- [ ] 16 Internship report evidence pack
+- [x] 14 Testing, security and quality
+- [x] 15 Deployment and handover
+- [x] 16 Internship report evidence pack
 
 ## Update rule
 After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
@@ -100,3 +100,18 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/prisma/schema.prisma` (`AIJob.correlationId` + index), `apps/api/prisma/migrations/20261205142921_add_ai_job_correlation_id/migration.sql`, `apps/api/src/common/context/request-context.ts`, `apps/api/src/common/middleware/request-id.middleware.ts`, `apps/api/src/app.module.ts`, `apps/api/src/automation/automation.service.ts`, `apps/api/src/suggestions/suggestions.service.ts`, `apps/api/test/integration.e2e-spec.ts`, `docs/END_TO_END_INTEGRATION.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/13_13_END_TO_END_INTEGRATION.md`
 - **Commands/tests:** `npm --workspace=apps/api run typecheck` (exited 0), `npm --workspace=apps/api run lint` (exited 0), `npm --workspace=apps/api run test` (54/54 unit tests across 9 suites), `npm --workspace=apps/api run test:e2e` (28/28 e2e tests across 9 suites, including new `test/integration.e2e-spec.ts`), `npm --workspace=apps/web run typecheck` (exited 0), `npm --workspace=apps/web run lint` (exited 0), `npx prisma migrate status` (`Database schema is up to date!`, 2 migrations applied).
 - **Known issues / blockers:** The end-to-end happy path and failure paths are exercised over HTTP with a stateful in-memory Prisma stand-in (no live n8n server or external LLM needed); a live browser walkthrough of the flow was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host). Correlation id is carried on `AIJob.correlationId` and `ActivityLog.metadata.correlationId`; logs are suffixed `[req:<id>]` and never contain brief text or document contents.
+
+## Phase 14 log
+- **Changed files:** `apps/api/src/config/env.config.ts`, `apps/api/src/config/env.config.spec.ts`, `apps/api/src/main.ts`, `apps/api/src/documents/documents.controller.ts`, `apps/api/src/documents/storage/private-storage.service.spec.ts`, `apps/api/src/automation/automation.controller.ts`, `apps/api/src/automation/automation.service.ts`, `apps/web/package.json`, `apps/web/tests/lib.test.mjs`, `docs/SECURITY_AND_QUALITY_AUDIT.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/14_14_TESTING_SECURITY_AND_QUALITY.md`
+- **Commands/tests:** `npm audit --omit=dev` (0 runtime vulnerabilities; 4 dev-only CLI notices in `prisma`/`@prisma/config`), `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (`11` API unit suites / `59` tests passed + `3` Web unit tests passed), `npm --workspace=apps/api run test:e2e` (`9` e2e suites / `28` tests passed), `npm --workspace=apps/web run build` (exited 0; 10 routes).
+- **Known issues / blockers:** Live browser UI inspection was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host).
+
+## Phase 15 log
+- **Changed files:** `.dockerignore`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `docker-compose.yml`, `docs/DEPLOYMENT_AND_HANDOVER.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/15_15_DEPLOYMENT_AND_HANDOVER.md`
+- **Commands/tests:** Verified API health check (`GET /api/v1/health` -> `200 ok houseboat-api`), `npx prisma migrate status` (`2 migrations found`, `Database schema is up to date!`).
+- **Known issues / blockers:** Docker Desktop / Compose daemon is not installed on the local host (`docker compose config --quiet` failed on CLI flag), so container image builds and Compose startup should be validated on a Docker-enabled staging host before release.
+
+## Phase 16 log
+- **Changed files:** `docs/INTERNSHIP_REPORT_EVIDENCE_PACK.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/16_16_INTERNSHIP_REPORT_EVIDENCE_PACK.md`
+- **Commands/tests:** Cross-checked all reported files, endpoints, migrations, and test counts against Phase 14/15 outputs.
+- **Known issues / blockers:** Student must fill `[STUDENT INPUT REQUIRED]` sections (organization details, supervisor-confirmed baselines/role labels, and captured synthetic screenshots) before submitting the final AIUB CSC 4299 report.

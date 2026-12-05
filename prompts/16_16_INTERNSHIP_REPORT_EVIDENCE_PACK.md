@@ -1,6 +1,6 @@
 # Prompt 16 — Internship report evidence pack
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 16/16  
 **Progress bar:** `[■■■■■■■■■■■■■■■□] 94%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

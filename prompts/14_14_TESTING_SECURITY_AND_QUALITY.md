@@ -1,6 +1,6 @@
 # Prompt 14 — Testing, security and quality
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 14/16  
 **Progress bar:** `[■■■■■■■■■■■■■□□□] 81%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

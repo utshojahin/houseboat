@@ -1,6 +1,6 @@
 # Prompt 15 — Deployment and handover
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 15/16  
 **Progress bar:** `[■■■■■■■■■■■■■■□□] 88%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

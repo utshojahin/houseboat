@@ -47,6 +47,7 @@ export class AutomationController {
   @Public()
   @Post('callbacks/brief-job')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 60, ttl: 60000 } })
   handleCallback(
     @Body() dto: BriefJobCallbackDto,
     @Headers('x-houseboat-webhook-secret') webhookSecret: string | undefined,

@@ -4,7 +4,7 @@ export interface AppEnvironment {
   nodeEnv: 'development' | 'test' | 'production';
   apiPort: number;
   apiPrefix: string;
-  corsOrigin: string;
+  corsOrigin: string | string[];
   jwtAccessSecret: string;
   jwtAccessExpiresInSeconds: number;
   enableDevSeed: boolean;
@@ -53,6 +53,17 @@ export function loadEnvironment(): AppEnvironment {
     );
   }
 
+  const n8nSecret = process.env.N8N_WEBHOOK_SECRET?.trim();
+  if (
+    nodeEnv === 'production' &&
+    process.env.N8N_DISPATCH_ENABLED === 'true' &&
+    (!n8nSecret || n8nSecret.length < 24)
+  ) {
+    throw new Error(
+      'N8N_WEBHOOK_SECRET must be configured with at least 24 characters in production when n8n is enabled.',
+    );
+  }
+
   if (nodeEnv !== 'production' && !jwtSecret) {
     logger.warn(
       'JWT_ACCESS_SECRET is not set; using an ephemeral local development secret.',
@@ -68,11 +79,17 @@ export function loadEnvironment(): AppEnvironment {
   const enableDevSeed =
     nodeEnv !== 'production' && process.env.ENABLE_DEV_SEED !== 'false';
 
+  const rawCors = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const corsOrigin = rawCors.length <= 1 ? (rawCors[0] ?? 'http://localhost:3000') : rawCors;
+
   return {
     nodeEnv,
     apiPort,
     apiPrefix,
-    corsOrigin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').trim(),
+    corsOrigin,
     jwtAccessSecret:
       jwtSecret && jwtSecret.length > 0
         ? jwtSecret
@@ -98,8 +115,9 @@ export function loadEnvironment(): AppEnvironment {
       process.env.N8N_BRIEF_WEBHOOK_PATH?.trim() ||
       '/webhook/houseboat-brief-intake',
     n8nWebhookSecret:
-      process.env.N8N_WEBHOOK_SECRET?.trim() ||
-      'houseboat-local-dev-webhook-secret',
+      n8nSecret && n8nSecret.length > 0
+        ? n8nSecret
+        : 'houseboat-local-dev-webhook-secret',
     llmProvider: (process.env.LLM_PROVIDER ?? 'synthetic').trim().toLowerCase(),
     llmApiKey: process.env.LLM_API_KEY?.trim() || '',
     llmBaseUrl: (

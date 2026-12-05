@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { Role, type AuthenticatedUser } from '../auth/roles.config';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -39,6 +40,7 @@ export class DocumentsController {
   }
 
   @Post()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: maxUploadBytes, files: 1 },
@@ -68,7 +70,7 @@ export class DocumentsController {
     );
 
     const useInline = disposition === 'inline' && payload.isPreviewable;
-    const safeQuotedName = payload.fileName.replace(/"/g, '\\"');
+    const safeQuotedName = payload.fileName.replace(/[\r\n"]/g, '_');
 
     response.setHeader('Content-Type', payload.mimeType);
     response.setHeader('Content-Length', String(payload.buffer.length));
