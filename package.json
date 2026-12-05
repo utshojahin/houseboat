@@ -19,5 +19,9 @@
     "test": "npm run --workspaces --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
   }
 }

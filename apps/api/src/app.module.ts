@@ -18,6 +18,7 @@ import { TeamModule } from './team/team.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['../../.env', '.env'],
     }),
     ThrottlerModule.forRoot([
       {
