@@ -4,7 +4,7 @@ Run prompts **one at a time and in numerical order**. Never paste the whole prom
 
 Each prompt reads the six files in `context/`, works on one bounded phase, checks acceptance criteria, and updates this index plus `/PROGRESS.md`.
 
-**Overall progress:** `[■■■■□□□□□□] 40%` (7/16 prompts complete)
+**Overall progress:** `[■■■■■□□□□□] 50%` (8/16 prompts complete)
 
 | # | Prompt | Status |
 |---:|---|---|
@@ -15,7 +15,7 @@ Each prompt reads the six files in `context/`, works on one bounded phase, check
 | 05 | [Projects and production milestones](05_05_PROJECTS_AND_MILESTONES.md) | DONE |
 | 06 | [Tasks and assignments](06_06_TASKS_AND_ASSIGNMENTS.md) | DONE |
 | 07 | [Team and access management](07_07_TEAM_AND_ACCESS_MANAGEMENT.md) | DONE |
-| 08 | [Project documents and digital assets](08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md) | TODO |
+| 08 | [Project documents and digital assets](08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md) | DONE |
 | 09 | [Dashboard and reporting](09_09_DASHBOARD_AND_REPORTING.md) | TODO |
 | 10 | [n8n automation foundation](10_10_N8N_AUTOMATION_FOUNDATION.md) | TODO |
 | 11 | [AI client-brief processing](11_11_AI_CLIENT_BRIEF_PROCESSING.md) | TODO |

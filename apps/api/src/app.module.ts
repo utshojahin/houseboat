@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { DocumentsModule } from './documents/documents.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
@@ -25,6 +26,7 @@ import { TeamModule } from './team/team.module';
     ProjectsModule,
     TasksModule,
     TeamModule,
+    DocumentsModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Calendar,
   Edit3,
-  FileText,
   ListChecks,
   Plus,
   RefreshCw,
@@ -16,6 +15,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/auth-context';
+import { ProjectDocumentsPanel } from '@/components/documents/project-documents-panel';
 import { PageHeader } from '@/components/layout/page-header';
 import { MilestoneFormDialog } from '@/components/projects/milestone-form-dialog';
 import { ProjectFormDialog } from '@/components/projects/project-form-dialog';
@@ -604,26 +604,13 @@ export default function ProjectDetailPage({
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText
-                  className="h-4 w-4 text-[var(--accent-primary)]"
-                  aria-hidden="true"
-                />
-                Documents ({project.documentsCount})
-              </CardTitle>
-              <CardDescription>
-                Private document attachments and call sheets arrive in Phase 08.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-[var(--ink-secondary)] tabular-nums">
-                {project.documentsCount} persisted document metadata record(s) linked to this
-                production.
-              </p>
-            </CardContent>
-          </Card>
+          <ProjectDocumentsPanel
+            projectId={project.id}
+            isArchivedProject={Boolean(project.archivedAt)}
+            canArchive={canManageProjects}
+            tasks={project.tasks}
+            onDocumentsChanged={loadProject}
+          />
         </aside>
       </div>
 

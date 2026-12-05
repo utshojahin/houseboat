@@ -1,6 +1,6 @@
 # Prompt 08 — Project documents and digital assets
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 8/16  
 **Progress bar:** `[■■■■■■■□□□□□□□□□] 44%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

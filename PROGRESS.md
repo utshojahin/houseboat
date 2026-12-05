@@ -1,9 +1,9 @@
 # Build Progress
 
-**Overall:** `[■■■■□□□□□□] 40%` (7/16 prompts complete)  
-**Current phase:** 07 Team and access management (DONE)  
-**Last completed prompt:** `prompts/07_07_TEAM_AND_ACCESS_MANAGEMENT.md`  
-**Next prompt:** `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`
+**Overall:** `[■■■■■□□□□□] 50%` (8/16 prompts complete)  
+**Current phase:** 08 Project documents and digital assets (DONE)  
+**Last completed prompt:** `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`  
+**Next prompt:** `prompts/09_09_DASHBOARD_AND_REPORTING.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
@@ -13,7 +13,7 @@
 - [x] 05 Projects and production milestones
 - [x] 06 Tasks and assignments
 - [x] 07 Team and access management
-- [ ] 08 Documents and digital assets
+- [x] 08 Documents and digital assets
 - [ ] 09 Dashboard and reporting
 - [ ] 10 Automation foundation with n8n
 - [ ] 11 AI client-brief processing
@@ -70,3 +70,8 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/src/team/**`, `apps/api/src/app.module.ts`, `apps/api/test/team.e2e-spec.ts`, `apps/web/src/lib/team-api.ts`, `apps/web/src/components/ui/state-panel.tsx`, `apps/web/src/components/ui/index.ts`, `apps/web/src/components/team/member-form-dialog.tsx`, `apps/web/src/components/layout/app-shell.tsx`, `apps/web/src/components/layout/breadcrumbs.tsx`, `apps/web/src/app/team/page.tsx`, `apps/web/src/app/profile/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/07_07_TEAM_AND_ACCESS_MANAGEMENT.md`
 - **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (22/22 unit tests passed across 4 suites), `npm --workspace=apps/api run test:e2e` (13/13 e2e tests passed across 4 suites), `npm --workspace=apps/web run build` (exited 0; 11 routes including `/team` and `/profile`), live NestJS + PostgreSQL round-trip smoke test (`createdStatus: 201`, `userLoginStatus: 200`, `updatedRoleFromMe: 'MANAGER'`, `meAfterDeactivateStatus: 403`, `loginAfterDeactivateStatus: 403`).
 - **Known issues / blockers:** Live browser visual inspection of `/team` and `/profile` was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host). Password reset / self-registration flows are intentionally omitted per internal studio access rules.
+
+## Phase 08 log
+- **Changed files:** `apps/api/package.json`, `apps/api/src/config/env.config.ts`, `apps/api/src/documents/**`, `apps/api/src/app.module.ts`, `apps/api/test/documents.e2e-spec.ts`, `apps/web/src/lib/documents-api.ts`, `apps/web/src/components/documents/project-documents-panel.tsx`, `apps/web/src/app/projects/[id]/page.tsx`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (28/28 unit tests passed across 5 suites), `npm --workspace=apps/api run test:e2e` (16/16 e2e tests passed across 5 suites), `npm --workspace=apps/web run build` (exited 0; 11 routes), live NestJS + PostgreSQL + private storage round-trip smoke test (`uploadStatus: 201`, `downloadStatus: 200`, `bytesMatch: true`, `nosniff: 'nosniff'`).
+- **Known issues / blockers:** Local private storage (`STORAGE_LOCAL_PATH`) is configured for local development; production object storage (e.g. S3-compatible private bucket behind `STORAGE_PROVIDER`) should be wired before production deployment if multi-instance hosting is used. Live browser preview/download UI check was not run via Chrome DevTools (`DevToolsActivePort` unavailable).

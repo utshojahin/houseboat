@@ -9,6 +9,8 @@ export interface AppEnvironment {
   jwtAccessExpiresInSeconds: number;
   enableDevSeed: boolean;
   devSeedPassword: string;
+  storageLocalPath: string;
+  maxUploadSizeBytes: number;
 }
 
 const logger = new Logger('EnvConfig');
@@ -72,5 +74,11 @@ export function loadEnvironment(): AppEnvironment {
     enableDevSeed,
     devSeedPassword:
       process.env.DEV_SEED_PASSWORD?.trim() || 'HouseBoatDev!2026',
+    storageLocalPath:
+      process.env.STORAGE_LOCAL_PATH?.trim() || './storage/uploads',
+    maxUploadSizeBytes:
+      Math.max(1, Number(process.env.MAX_UPLOAD_SIZE_MB ?? '10') || 10) *
+      1024 *
+      1024,
   };
 }
