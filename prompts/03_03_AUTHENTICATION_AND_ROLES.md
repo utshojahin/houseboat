@@ -1,6 +1,6 @@
 # Prompt 03 — Authentication and role-based access
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 3/16  
 **Progress bar:** `[■■□□□□□□□□□□□□□□] 12%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

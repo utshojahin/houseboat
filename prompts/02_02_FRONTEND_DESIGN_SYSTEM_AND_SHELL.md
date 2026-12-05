@@ -1,6 +1,6 @@
 # Prompt 02 — Frontend design system and application shell
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 2/16  
 **Progress bar:** `[■□□□□□□□□□□□□□□□] 6%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

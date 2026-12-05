@@ -1,14 +1,14 @@
 # Build Progress
 
-**Overall:** `[■□□□□□□□□□] 10%` (1/16 prompts complete)  
-**Current phase:** 01 Repository audit and setup (DONE)  
-**Last completed prompt:** `prompts/01_01_REPOSITORY_AUDIT_AND_SETUP.md`  
-**Next prompt:** `prompts/02_02_FRONTEND_DESIGN_SYSTEM_AND_SHELL.md`
+**Overall:** `[■■□□□□□□□□] 20%` (3/16 prompts complete)  
+**Current phase:** 03 Authentication and role-based access (DONE)  
+**Last completed prompt:** `prompts/03_03_AUTHENTICATION_AND_ROLES.md`  
+**Next prompt:** `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
-- [ ] 02 Frontend design system and application shell
-- [ ] 03 Authentication and roles
+- [x] 02 Frontend design system and application shell
+- [x] 03 Authentication and roles
 - [ ] 04 Database schema and migrations
 - [ ] 05 Projects and production milestones
 - [ ] 06 Tasks and assignments
@@ -40,3 +40,13 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `package.json`, `tsconfig.base.json`, `.prettierrc`, `.prettierignore`, `.editorconfig`, `.gitignore`, `.env.example`, `apps/web/package.json`, `apps/api/package.json`, `automation/n8n/README.md`, `docs/REPOSITORY_AUDIT.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`
 - **Commands/tests:** `npm run lint`, `npm run typecheck`, `npm run test` (all exited 0 across `@houseboat/api` and `@houseboat/web` workspace placeholders); JSON validation across all config/package files (`JSON valid`); verified no `.env` file present.
 - **Known issues / blockers:** No application source files yet (planned for Phases 02–04); Prettier and ESLint packages are not yet installed (configs and root scripts are in place); Git repository is not yet initialized.
+
+## Phase 02 log
+- **Changed files:** `apps/web/package.json`, `apps/web/tsconfig.json`, `apps/web/next.config.ts`, `apps/web/postcss.config.mjs`, `apps/web/eslint.config.mjs`, `apps/web/src/app/globals.css`, `apps/web/src/app/layout.tsx`, `apps/web/src/app/page.tsx`, `apps/web/src/app/projects/page.tsx`, `apps/web/src/app/tasks/page.tsx`, `apps/web/src/app/team/page.tsx`, `apps/web/src/app/ai-briefs/page.tsx`, `apps/web/src/app/design-system/page.tsx`, `apps/web/src/lib/cn.ts`, `apps/web/src/data/synthetic-operations.ts`, `apps/web/src/components/ui/*`, `apps/web/src/components/layout/*`, `apps/web/src/components/operations/status-badges.tsx`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/02_02_FRONTEND_DESIGN_SYSTEM_AND_SHELL.md`
+- **Commands/tests:** `npm --workspace=apps/web run typecheck` (exited 0), `npm --workspace=apps/web run lint` (exited 0), `npm --workspace=apps/web run build` (exited 0; 8 static routes built), `npm --workspace=apps/web run start` (started cleanly on port 3000, then stopped).
+- **Known issues / blockers:** Live Chrome DevTools visual check could not run because `DevToolsActivePort` was unavailable in Chrome; `next build` requires running outside the sandbox (or local loopback allowed) because Turbopack spawns worker processes over loopback TCP.
+
+## Phase 03 log
+- **Changed files:** `.env.example`, `apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/tsconfig.build.json`, `apps/api/nest-cli.json`, `apps/api/jest.config.ts`, `apps/api/jest.e2e.config.ts`, `apps/api/eslint.config.mjs`, `apps/api/src/**`, `apps/api/test/auth.e2e-spec.ts`, `apps/web/src/lib/roles.ts`, `apps/web/src/lib/api-client.ts`, `apps/web/src/components/auth/auth-context.tsx`, `apps/web/src/app/login/page.tsx`, `apps/web/src/app/layout.tsx`, `apps/web/src/components/layout/app-shell.tsx`, `apps/web/src/app/team/page.tsx`, `docs/AUTH_AND_ROLES.md`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/03_03_AUTHENTICATION_AND_ROLES.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm --workspace=apps/api run test` (4/4 unit tests passed), `npm --workspace=apps/api run test:e2e` (5/5 integration tests passed), `npm --workspace=apps/web run build` (exited 0; 9 static routes including `/login`).
+- **Known issues / blockers:** User repository is currently an in-memory dev/test implementation (`InMemoryUsersRepository`) until PostgreSQL and Prisma are introduced in Phase 04. Live browser login/logout UI interaction was not executed due to unavailable Chrome `DevToolsActivePort`.
