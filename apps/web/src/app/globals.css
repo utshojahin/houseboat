@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f2ed;
+  --bg-inset: #ece9e1;
+
+  /* Ink */
+  --ink-primary: #14171a;
+  --ink-secondary: #4b525c;
+  --ink-muted: #6e7580;
+
+  /* Borders */
+  --border-subtle: #e7e4dc;
+  --border-strong: #d2cec4;
+
+  /* Ocean-blue / Teal accent */
+  --accent-primary: #0f5c6e;
+  --accent-primary-hover: #0b4857;
+  --accent-soft: #ebf4f6;
+  --accent-border: #c3dfe5;
+  --accent-ink: #0c4b5a;
+
+  /* Semantic */
+  --status-success-text: #166534;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #bbf7d0;
+
+  --status-warning-text: #92400e;
+  --status-warning-bg: #fefce8;
+  --status-warning-border: #fde68a;
+
+  --status-danger-text: #991b1b;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  --status-info-text: #0f5c6e;
+  --status-info-bg: #ebf4f6;
+  --status-info-border: #c3dfe5;
+
+  --status-neutral-text: #475569;
+  --status-neutral-bg: #f3f2ee;
+  --status-neutral-border: #dfddd6;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(20, 23, 26, 0.04);
+  --shadow-sm: 0 1px 3px rgba(20, 23, 26, 0.06), 0 1px 2px rgba(20, 23, 26, 0.04);
+  --shadow-md: 0 10px 28px -6px rgba(20, 23, 26, 0.1), 0 2px 8px -2px rgba(20, 23, 26, 0.04);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-inset: var(--bg-inset);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

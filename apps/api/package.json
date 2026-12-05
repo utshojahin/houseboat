@@ -1,0 +1,14 @@
+{
+  "name": "@houseboat/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HouseBoat NestJS REST API (scaffolded in Phase 03/04)",
+  "scripts": {
+    "start:dev": "echo 'apps/api is not yet scaffolded (planned for Phase 03/04)' && exit 1",
+    "build": "echo 'apps/api is not yet scaffolded (planned for Phase 03/04)' && exit 1",
+    "start:prod": "echo 'apps/api is not yet scaffolded (planned for Phase 03/04)' && exit 1",
+    "lint": "echo '@houseboat/api: no source files yet, skipping lint'",
+    "typecheck": "echo '@houseboat/api: no source files yet, skipping typecheck'",
+    "test": "echo '@houseboat/api: no tests yet, skipping test'"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "houseboat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HouseBoat Production & Operations Platform and AI Workflow Automation",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:web": "npm --workspace=apps/web run dev",
+    "dev:api": "npm --workspace=apps/api run start:dev",
+    "build": "npm run --workspaces --if-present build",
+    "lint": "npm run --workspaces --if-present lint",
+    "typecheck": "npm run --workspaces --if-present typecheck",
+    "test": "npm run --workspaces --if-present test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  }
+}
