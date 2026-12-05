@@ -7,7 +7,11 @@ import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { InMemoryUsersRepository } from './users/in-memory-users.repository';
+import { PrismaUsersRepository } from './users/prisma-users.repository';
 import { USERS_REPOSITORY } from './users/users.repository';
+
+const usePrismaUsersRepository =
+  Boolean(process.env.DATABASE_URL) && process.env.NODE_ENV !== 'test';
 
 @Module({
   imports: [
@@ -26,10 +30,11 @@ import { USERS_REPOSITORY } from './users/users.repository';
   controllers: [AuthController],
   providers: [
     AuthService,
-    InMemoryUsersRepository,
     {
       provide: USERS_REPOSITORY,
-      useExisting: InMemoryUsersRepository,
+      useClass: usePrismaUsersRepository
+        ? PrismaUsersRepository
+        : InMemoryUsersRepository,
     },
     {
       provide: APP_GUARD,

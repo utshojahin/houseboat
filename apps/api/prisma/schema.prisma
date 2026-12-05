@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  TEAM_MEMBER
+}
+
+enum ProjectStatus {
+  PRE_PRODUCTION
+  IN_PRODUCTION
+  POST_PRODUCTION
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MilestoneStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  BLOCKED
+}
+
+enum AIJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AIReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUPERSEDED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         UserRole @default(TEAM_MEMBER)
+  jobTitle     String?  @map("job_title") @db.VarChar(120)
+  department   String?  @db.VarChar(120)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  ownedProjects       Project[]         @relation("ProjectOwner")
+  assignedTasks       Task[]            @relation("TaskAssignee")
+  createdTasks        Task[]            @relation("TaskCreator")
+  uploadedDocuments   ProjectDocument[] @relation("DocumentUploader")
+  activityLogs        ActivityLog[]     @relation("ActivityActor")
+  submittedAiJobs     AIJob[]           @relation("AIJobSubmitter")
+  reviewedSuggestions AISuggestion[]    @relation("AISuggestionReviewer")
+
+  @@index([role])
+  @@index([isActive])
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String?       @unique @db.VarChar(32)
+  title       String        @db.VarChar(200)
+  description String?       @db.Text
+  status      ProjectStatus @default(PRE_PRODUCTION)
+  priority    PriorityLevel @default(MEDIUM)
+  ownerId     String        @map("owner_id") @db.Uuid
+  startDate   DateTime?     @map("start_date") @db.Timestamptz(3)
+  dueDate     DateTime?     @map("due_date") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt  DateTime?     @map("archived_at") @db.Timestamptz(3)
+
+  owner               User              @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  milestones          Milestone[]
+  tasks               Task[]
+  documents           ProjectDocument[]
+  approvedSuggestions AISuggestion[]    @relation("ApprovedFromSuggestion")
+
+  @@index([status])
+  @@index([priority])
+  @@index([ownerId])
+  @@index([dueDate])
+  @@index([archivedAt])
+  @@map("projects")
+}
+
+model Milestone {
+  id          String          @id @default(uuid()) @db.Uuid
+  projectId   String          @map("project_id") @db.Uuid
+  title       String          @db.VarChar(200)
+  description String?         @db.Text
+  dueDate     DateTime?       @map("due_date") @db.Timestamptz(3)
+  status      MilestoneStatus @default(PLANNED)
+  sortOrder   Int             @default(0) @map("sort_order")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("milestones")
+}
+
+model Task {
+  id          String        @id @default(uuid()) @db.Uuid
+  projectId   String        @map("project_id") @db.Uuid
+  title       String        @db.VarChar(200)
+  description String?       @db.Text
+  status      TaskStatus    @default(TODO)
+  priority    PriorityLevel @default(MEDIUM)
+  assigneeId  String?       @map("assignee_id") @db.Uuid
+  createdById String        @map("created_by_id") @db.Uuid
+  dueDate     DateTime?     @map("due_date") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt  DateTime?     @map("archived_at") @db.Timestamptz(3)
+
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee  User?             @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdBy User              @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  documents ProjectDocument[]
+
+  @@index([projectId])
+  @@index([status])
+  @@index([priority])
+  @@index([assigneeId])
+  @@index([dueDate])
+  @@index([archivedAt])
+  @@map("tasks")
+}
+
+model ProjectDocument {
+  id           String    @id @default(uuid()) @db.Uuid
+  projectId    String    @map("project_id") @db.Uuid
+  taskId       String?   @map("task_id") @db.Uuid
+  fileName     String    @map("file_name") @db.VarChar(255)
+  mimeType     String    @map("mime_type") @db.VarChar(127)
+  size         Int
+  storageKey   String    @unique @map("storage_key") @db.VarChar(512)
+  uploadedById String    @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task       Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  uploadedBy User    @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+  @@index([taskId])
+  @@index([uploadedById])
+  @@map("project_documents")
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  entityType String   @map("entity_type") @db.VarChar(64)
+  entityId   String   @map("entity_id") @db.VarChar(64)
+  action     String   @db.VarChar(64)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation("ActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model AIJob {
+  id             String      @id @default(uuid()) @db.Uuid
+  submittedById  String      @map("submitted_by_id") @db.Uuid
+  sourceName     String      @map("source_name") @db.VarChar(255)
+  idempotencyKey String?     @unique @map("idempotency_key") @db.VarChar(128)
+  status         AIJobStatus @default(PENDING)
+  extractedData  Json?       @map("extracted_data")
+  errorMessage   String?     @map("error_message") @db.Text
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  submittedBy User           @relation("AIJobSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  suggestions AISuggestion[]
+
+  @@index([submittedById])
+  @@index([status])
+  @@index([createdAt])
+  @@map("ai_jobs")
+}
+
+model AISuggestion {
+  id                String         @id @default(uuid()) @db.Uuid
+  aiJobId           String         @map("ai_job_id") @db.Uuid
+  proposedProject   Json           @map("proposed_project")
+  proposedTasks     Json           @map("proposed_tasks")
+  reviewStatus      AIReviewStatus @default(PENDING) @map("review_status")
+  reviewedById      String?        @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  approvedProjectId String?        @map("approved_project_id") @db.Uuid
+  reviewNotes       String?        @map("review_notes") @db.Text
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  aiJob           AIJob    @relation(fields: [aiJobId], references: [id], onDelete: Cascade)
+  reviewedBy      User?    @relation("AISuggestionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  approvedProject Project? @relation("ApprovedFromSuggestion", fields: [approvedProjectId], references: [id], onDelete: SetNull)
+
+  @@index([aiJobId])
+  @@index([reviewStatus])
+  @@index([reviewedById])
+  @@map("ai_suggestions")
+}

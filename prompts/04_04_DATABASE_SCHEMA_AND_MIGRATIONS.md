@@ -1,6 +1,6 @@
 # Prompt 04 — Database schema and migrations
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 4/16  
 **Progress bar:** `[■■■□□□□□□□□□□□□□] 19%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

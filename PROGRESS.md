@@ -1,15 +1,15 @@
 # Build Progress
 
-**Overall:** `[■■□□□□□□□□] 20%` (3/16 prompts complete)  
-**Current phase:** 03 Authentication and role-based access (DONE)  
-**Last completed prompt:** `prompts/03_03_AUTHENTICATION_AND_ROLES.md`  
-**Next prompt:** `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md`
+**Overall:** `[■■■□□□□□□□] 30%` (4/16 prompts complete)  
+**Current phase:** 04 Database schema and migrations (DONE)  
+**Last completed prompt:** `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md`  
+**Next prompt:** `prompts/05_05_PROJECTS_AND_MILESTONES.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
 - [x] 02 Frontend design system and application shell
 - [x] 03 Authentication and roles
-- [ ] 04 Database schema and migrations
+- [x] 04 Database schema and migrations
 - [ ] 05 Projects and production milestones
 - [ ] 06 Tasks and assignments
 - [ ] 07 Team and access management
@@ -50,3 +50,8 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `.env.example`, `apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/tsconfig.build.json`, `apps/api/nest-cli.json`, `apps/api/jest.config.ts`, `apps/api/jest.e2e.config.ts`, `apps/api/eslint.config.mjs`, `apps/api/src/**`, `apps/api/test/auth.e2e-spec.ts`, `apps/web/src/lib/roles.ts`, `apps/web/src/lib/api-client.ts`, `apps/web/src/components/auth/auth-context.tsx`, `apps/web/src/app/login/page.tsx`, `apps/web/src/app/layout.tsx`, `apps/web/src/components/layout/app-shell.tsx`, `apps/web/src/app/team/page.tsx`, `docs/AUTH_AND_ROLES.md`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/03_03_AUTHENTICATION_AND_ROLES.md`
 - **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm --workspace=apps/api run test` (4/4 unit tests passed), `npm --workspace=apps/api run test:e2e` (5/5 integration tests passed), `npm --workspace=apps/web run build` (exited 0; 9 static routes including `/login`).
 - **Known issues / blockers:** User repository is currently an in-memory dev/test implementation (`InMemoryUsersRepository`) until PostgreSQL and Prisma are introduced in Phase 04. Live browser login/logout UI interaction was not executed due to unavailable Chrome `DevToolsActivePort`.
+
+## Phase 04 log
+- **Changed files:** `apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/tsconfig.build.json`, `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/20261205134233_init_core_schema/migration.sql`, `apps/api/prisma/seed.ts`, `apps/api/src/prisma/prisma.service.ts`, `apps/api/src/prisma/prisma.module.ts`, `apps/api/src/auth/users/prisma-users.repository.ts`, `apps/api/src/auth/auth.module.ts`, `apps/api/src/app.module.ts`, `docs/DATABASE_SCHEMA.md`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md` (plus local gitignored `.env` and `apps/api/.env`).
+- **Commands/tests:** `prisma validate`, `prisma generate`, `prisma migrate dev --name init_core_schema`, `prisma migrate status`, `prisma db seed` (idempotent synthetic seed verified across all 8 tables via `psql` and `PrismaClient` relational query), `npm run typecheck`, `npm run lint`, `npm --workspace=apps/api run build`, `npm run test` (4/4 unit tests), `npm --workspace=apps/api run test:e2e` (5/5 e2e tests).
+- **Known issues / blockers:** Local PostgreSQL 17 dev cluster (`houseboat_dev`) is running via Homebrew `postgresql@17` on port `5433` (in gitignored `.env`) because an existing system PostgreSQL service occupies port `5432` and Docker Desktop is not installed on the host. `AuthModule` uses `PrismaUsersRepository` when `DATABASE_URL` is configured outside `test` mode.
