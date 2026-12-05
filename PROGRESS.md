@@ -1,16 +1,16 @@
 # Build Progress
 
-**Overall:** `[■■■□□□□□□□] 30%` (4/16 prompts complete)  
-**Current phase:** 04 Database schema and migrations (DONE)  
-**Last completed prompt:** `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md`  
-**Next prompt:** `prompts/05_05_PROJECTS_AND_MILESTONES.md`
+**Overall:** `[■■■□□□□□□□] 30%` (5/16 prompts complete)  
+**Current phase:** 05 Projects and production milestones (DONE)  
+**Last completed prompt:** `prompts/05_05_PROJECTS_AND_MILESTONES.md`  
+**Next prompt:** `prompts/06_06_TASKS_AND_ASSIGNMENTS.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
 - [x] 02 Frontend design system and application shell
 - [x] 03 Authentication and roles
 - [x] 04 Database schema and migrations
-- [ ] 05 Projects and production milestones
+- [x] 05 Projects and production milestones
 - [ ] 06 Tasks and assignments
 - [ ] 07 Team and access management
 - [ ] 08 Documents and digital assets
@@ -55,3 +55,8 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/tsconfig.build.json`, `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/20261205134233_init_core_schema/migration.sql`, `apps/api/prisma/seed.ts`, `apps/api/src/prisma/prisma.service.ts`, `apps/api/src/prisma/prisma.module.ts`, `apps/api/src/auth/users/prisma-users.repository.ts`, `apps/api/src/auth/auth.module.ts`, `apps/api/src/app.module.ts`, `docs/DATABASE_SCHEMA.md`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md` (plus local gitignored `.env` and `apps/api/.env`).
 - **Commands/tests:** `prisma validate`, `prisma generate`, `prisma migrate dev --name init_core_schema`, `prisma migrate status`, `prisma db seed` (idempotent synthetic seed verified across all 8 tables via `psql` and `PrismaClient` relational query), `npm run typecheck`, `npm run lint`, `npm --workspace=apps/api run build`, `npm run test` (4/4 unit tests), `npm --workspace=apps/api run test:e2e` (5/5 e2e tests).
 - **Known issues / blockers:** Local PostgreSQL 17 dev cluster (`houseboat_dev`) is running via Homebrew `postgresql@17` on port `5433` (in gitignored `.env`) because an existing system PostgreSQL service occupies port `5432` and Docker Desktop is not installed on the host. `AuthModule` uses `PrismaUsersRepository` when `DATABASE_URL` is configured outside `test` mode.
+
+## Phase 05 log
+- **Changed files:** `apps/api/src/projects/**`, `apps/api/src/app.module.ts`, `apps/api/test/projects.e2e-spec.ts`, `apps/web/src/lib/api-client.ts`, `apps/web/src/lib/enum-labels.ts`, `apps/web/src/lib/projects-api.ts`, `apps/web/src/components/projects/project-form-dialog.tsx`, `apps/web/src/components/projects/milestone-form-dialog.tsx`, `apps/web/src/components/layout/breadcrumbs.tsx`, `apps/web/src/app/projects/page.tsx`, `apps/web/src/app/projects/[id]/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/05_05_PROJECTS_AND_MILESTONES.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (10/10 unit tests passed), `npm --workspace=apps/api run test:e2e` (8/8 e2e tests passed), `npm --workspace=apps/web run build` (exited 0; 10 routes including `/projects` and `/projects/[id]`), live NestJS + PostgreSQL round-trip smoke test (`loginStatus: 200`, `seededProjects: 3`, `createdStatus: 201`, `milestoneStatus: 201`).
+- **Known issues / blockers:** Live browser screenshot verification of `/projects` and `/projects/[id]` was not executed via Chrome DevTools (`DevToolsActivePort` unavailable on host). Dashboard (`/`) still displays Phase 02 synthetic overview cards until Phase 09 connects live metrics.

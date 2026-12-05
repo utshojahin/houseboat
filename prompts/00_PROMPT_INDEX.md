@@ -4,7 +4,7 @@ Run prompts **one at a time and in numerical order**. Never paste the whole prom
 
 Each prompt reads the six files in `context/`, works on one bounded phase, checks acceptance criteria, and updates this index plus `/PROGRESS.md`.
 
-**Overall progress:** `[■■■□□□□□□□] 30%` (4/16 prompts complete)
+**Overall progress:** `[■■■□□□□□□□] 30%` (5/16 prompts complete)
 
 | # | Prompt | Status |
 |---:|---|---|
@@ -12,7 +12,7 @@ Each prompt reads the six files in `context/`, works on one bounded phase, check
 | 02 | [Frontend design system and application shell](02_02_FRONTEND_DESIGN_SYSTEM_AND_SHELL.md) | DONE |
 | 03 | [Authentication and role-based access](03_03_AUTHENTICATION_AND_ROLES.md) | DONE |
 | 04 | [Database schema and migrations](04_04_DATABASE_SCHEMA_AND_MIGRATIONS.md) | DONE |
-| 05 | [Projects and production milestones](05_05_PROJECTS_AND_MILESTONES.md) | TODO |
+| 05 | [Projects and production milestones](05_05_PROJECTS_AND_MILESTONES.md) | DONE |
 | 06 | [Tasks and assignments](06_06_TASKS_AND_ASSIGNMENTS.md) | TODO |
 | 07 | [Team and access management](07_07_TEAM_AND_ACCESS_MANAGEMENT.md) | TODO |
 | 08 | [Project documents and digital assets](08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md) | TODO |

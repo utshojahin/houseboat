@@ -1,6 +1,6 @@
 # Prompt 05 — Projects and production milestones
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 5/16  
 **Progress bar:** `[■■■■□□□□□□□□□□□□] 25%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const routeLabels: Record<string, string> = {
   projects: 'Projects',
   tasks: 'Tasks',
@@ -11,6 +13,14 @@ const routeLabels: Record<string, string> = {
   'ai-briefs': 'AI Brief Review',
   'design-system': 'Design System',
 };
+
+function formatSegment(segment: string, previousSegment?: string): string {
+  if (routeLabels[segment]) return routeLabels[segment];
+  if (UUID_PATTERN.test(segment)) {
+    return previousSegment === 'projects' ? 'Production Detail' : 'Detail';
+  }
+  return segment;
+}
 
 export function Breadcrumbs() {
   const pathname = usePathname();
@@ -38,7 +48,7 @@ export function Breadcrumbs() {
       </Link>
       {segments.map((segment, index) => {
         const href = `/${segments.slice(0, index + 1).join('/')}`;
-        const label = routeLabels[segment] ?? segment;
+        const label = formatSegment(segment, segments[index - 1]);
         const isLast = index === segments.length - 1;
 
         return (
