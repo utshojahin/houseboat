@@ -15,7 +15,7 @@ export type { DialogProps } from './dialog';
 export { FormField, Input, Select, Textarea } from './input';
 export type { FormFieldProps, InputProps, SelectProps, TextareaProps } from './input';
 export { MetricCardSkeleton, Skeleton, TableSkeleton } from './skeleton';
-export { EmptyState, ErrorState } from './state-panel';
+export { AccessDeniedState, EmptyState, ErrorState } from './state-panel';
 export {
   Table,
   TableBody,

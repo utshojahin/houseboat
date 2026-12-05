@@ -19,6 +19,8 @@ import { useAuth } from '@/components/auth/auth-context';
 import { PageHeader } from '@/components/layout/page-header';
 import { MilestoneFormDialog } from '@/components/projects/milestone-form-dialog';
 import { ProjectFormDialog } from '@/components/projects/project-form-dialog';
+import { TaskDetailDialog } from '@/components/tasks/task-detail-dialog';
+import { TaskFormDialog } from '@/components/tasks/task-form-dialog';
 import {
   Badge,
   Button,
@@ -60,6 +62,7 @@ import {
   type SaveMilestonePayload,
   type SaveProjectPayload,
 } from '@/lib/projects-api';
+import { createTaskApi, updateTaskApi, type SaveTaskPayload, type TaskRecord } from '@/lib/tasks-api';
 
 export default function ProjectDetailPage({
   params,
@@ -85,6 +88,9 @@ export default function ProjectDetailPage({
   const [editingMilestone, setEditingMilestone] = useState<MilestoneRecord | null>(null);
   const [deletingMilestone, setDeletingMilestone] = useState<MilestoneRecord | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [addTaskOpen, setAddTaskOpen] = useState(false);
+  const [editingLinkedTask, setEditingLinkedTask] = useState<TaskRecord | null>(null);
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
 
   const loadProject = useCallback(async () => {
     setLoading(true);
@@ -222,6 +228,26 @@ export default function ProjectDetailPage({
     } finally {
       setDeleteSubmitting(false);
     }
+  }
+
+  async function handleSaveLinkedTask(payload: SaveTaskPayload) {
+    if (editingLinkedTask) {
+      await updateTaskApi(editingLinkedTask.id, payload);
+      pushToast({
+        title: 'Task updated',
+        description: `"${payload.title}" saved.`,
+        tone: 'success',
+      });
+    } else {
+      await createTaskApi(payload);
+      pushToast({
+        title: 'Task created',
+        description: `"${payload.title}" added to ${project?.title}.`,
+        tone: 'success',
+      });
+    }
+    setEditingLinkedTask(null);
+    await loadProject();
   }
 
   if (loading) {
@@ -522,15 +548,27 @@ export default function ProjectDetailPage({
                   />
                   Tasks ({project.tasksCount})
                 </CardTitle>
-                <Link
-                  href="/tasks"
-                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
-                >
-                  All tasks
-                </Link>
+                <div className="flex items-center gap-2">
+                  {canManageProjects && !project.archivedAt ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      iconLeft={<Plus className="h-3.5 w-3.5" />}
+                      onClick={() => setAddTaskOpen(true)}
+                    >
+                      Add
+                    </Button>
+                  ) : null}
+                  <Link
+                    href="/tasks"
+                    className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                  >
+                    All tasks
+                  </Link>
+                </div>
               </div>
               <CardDescription>
-                Active deliverables linked to this production (full task CRUD in Phase 06)
+                Deliverables linked to this production
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -545,9 +583,13 @@ export default function ProjectDetailPage({
                     return (
                       <div key={task.id} className="space-y-1.5 px-6 py-4">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-medium text-[var(--ink-primary)]">
+                          <button
+                            type="button"
+                            onClick={() => setDetailTaskId(task.id)}
+                            className="text-left text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+                          >
                             {task.title}
-                          </p>
+                          </button>
                           <Badge tone={tMeta.tone}>{tMeta.label}</Badge>
                         </div>
                         <p className="text-[11px] text-[var(--ink-muted)] tabular-nums">
@@ -678,6 +720,34 @@ export default function ProjectDetailPage({
           <strong className="text-[var(--ink-primary)]">{deletingMilestone?.title}</strong>
         </p>
       </Dialog>
+
+      {addTaskOpen ? (
+        <TaskFormDialog
+          key={`project-task-${editingLinkedTask?.id ?? 'new'}-${project.id}`}
+          open={addTaskOpen}
+          onClose={() => {
+            setAddTaskOpen(false);
+            setEditingLinkedTask(null);
+          }}
+          projects={[project]}
+          assignees={owners}
+          lockedProjectId={project.id}
+          initialTask={editingLinkedTask}
+          onSubmit={handleSaveLinkedTask}
+        />
+      ) : null}
+
+      <TaskDetailDialog
+        taskId={detailTaskId}
+        currentUserId={user?.id ?? ''}
+        canManageTasks={canManageProjects}
+        onClose={() => setDetailTaskId(null)}
+        onEditRequested={(task) => {
+          setEditingLinkedTask(task);
+          setAddTaskOpen(true);
+        }}
+        onMutated={loadProject}
+      />
     </div>
   );
 }

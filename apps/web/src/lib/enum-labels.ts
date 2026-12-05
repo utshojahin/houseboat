@@ -65,6 +65,20 @@ export const MILESTONE_STATUS_OPTIONS = Object.entries(MILESTONE_STATUS_META).ma
   }),
 );
 
+export const TASK_STATUS_OPTIONS = Object.entries(TASK_STATUS_META).map(([value, meta]) => ({
+  value: value as ApiTaskStatus,
+  label: meta.label,
+}));
+
+export type ApiTaskDueFilter = 'OVERDUE' | 'TODAY' | 'NEXT_7_DAYS' | 'NO_DUE_DATE';
+
+export const TASK_DUE_FILTER_OPTIONS: Array<{ value: ApiTaskDueFilter; label: string }> = [
+  { value: 'OVERDUE', label: 'Overdue' },
+  { value: 'TODAY', label: 'Due today' },
+  { value: 'NEXT_7_DAYS', label: 'Due within 7 days' },
+  { value: 'NO_DUE_DATE', label: 'No due date' },
+];
+
 export function formatShortDate(isoString: string | null | undefined): string {
   if (!isoString) return '—';
   const parsed = new Date(isoString);

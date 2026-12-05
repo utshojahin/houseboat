@@ -1,6 +1,6 @@
 # Prompt 07 — Team and access management
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 7/16  
 **Progress bar:** `[■■■■■■□□□□□□□□□□] 38%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

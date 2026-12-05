@@ -1,6 +1,6 @@
 # Prompt 06 — Tasks and assignments
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 6/16  
 **Progress bar:** `[■■■■■□□□□□□□□□□□] 31%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

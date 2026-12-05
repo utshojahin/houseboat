@@ -1,9 +1,9 @@
 # Build Progress
 
-**Overall:** `[■■■□□□□□□□] 30%` (5/16 prompts complete)  
-**Current phase:** 05 Projects and production milestones (DONE)  
-**Last completed prompt:** `prompts/05_05_PROJECTS_AND_MILESTONES.md`  
-**Next prompt:** `prompts/06_06_TASKS_AND_ASSIGNMENTS.md`
+**Overall:** `[■■■■□□□□□□] 40%` (7/16 prompts complete)  
+**Current phase:** 07 Team and access management (DONE)  
+**Last completed prompt:** `prompts/07_07_TEAM_AND_ACCESS_MANAGEMENT.md`  
+**Next prompt:** `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
@@ -11,8 +11,8 @@
 - [x] 03 Authentication and roles
 - [x] 04 Database schema and migrations
 - [x] 05 Projects and production milestones
-- [ ] 06 Tasks and assignments
-- [ ] 07 Team and access management
+- [x] 06 Tasks and assignments
+- [x] 07 Team and access management
 - [ ] 08 Documents and digital assets
 - [ ] 09 Dashboard and reporting
 - [ ] 10 Automation foundation with n8n
@@ -60,3 +60,13 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/src/projects/**`, `apps/api/src/app.module.ts`, `apps/api/test/projects.e2e-spec.ts`, `apps/web/src/lib/api-client.ts`, `apps/web/src/lib/enum-labels.ts`, `apps/web/src/lib/projects-api.ts`, `apps/web/src/components/projects/project-form-dialog.tsx`, `apps/web/src/components/projects/milestone-form-dialog.tsx`, `apps/web/src/components/layout/breadcrumbs.tsx`, `apps/web/src/app/projects/page.tsx`, `apps/web/src/app/projects/[id]/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/05_05_PROJECTS_AND_MILESTONES.md`
 - **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (10/10 unit tests passed), `npm --workspace=apps/api run test:e2e` (8/8 e2e tests passed), `npm --workspace=apps/web run build` (exited 0; 10 routes including `/projects` and `/projects/[id]`), live NestJS + PostgreSQL round-trip smoke test (`loginStatus: 200`, `seededProjects: 3`, `createdStatus: 201`, `milestoneStatus: 201`).
 - **Known issues / blockers:** Live browser screenshot verification of `/projects` and `/projects/[id]` was not executed via Chrome DevTools (`DevToolsActivePort` unavailable on host). Dashboard (`/`) still displays Phase 02 synthetic overview cards until Phase 09 connects live metrics.
+
+## Phase 06 log
+- **Changed files:** `apps/api/src/tasks/**`, `apps/api/src/app.module.ts`, `apps/api/test/tasks.e2e-spec.ts`, `apps/web/src/lib/enum-labels.ts`, `apps/web/src/lib/tasks-api.ts`, `apps/web/src/components/tasks/task-form-dialog.tsx`, `apps/web/src/components/tasks/task-detail-dialog.tsx`, `apps/web/src/app/tasks/page.tsx`, `apps/web/src/app/projects/[id]/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/06_06_TASKS_AND_ASSIGNMENTS.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (17/17 unit tests passed across 3 suites), `npm --workspace=apps/api run test:e2e` (11/11 e2e tests passed across 3 suites), `npm --workspace=apps/web run build` (exited 0; 10 routes), live NestJS + PostgreSQL round-trip smoke test (`overdueCount: 1`, `createdStatus: 201`, `activityCount: 2`, `updatedStatus: 'IN_REVIEW'`).
+- **Known issues / blockers:** Live browser visual inspection of `/tasks` was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host). Task collaborators are intentionally omitted per `context/02_REQUIREMENTS.md` ("one responsible user; support optional collaborators only if needed").
+
+## Phase 07 log
+- **Changed files:** `apps/api/src/team/**`, `apps/api/src/app.module.ts`, `apps/api/test/team.e2e-spec.ts`, `apps/web/src/lib/team-api.ts`, `apps/web/src/components/ui/state-panel.tsx`, `apps/web/src/components/ui/index.ts`, `apps/web/src/components/team/member-form-dialog.tsx`, `apps/web/src/components/layout/app-shell.tsx`, `apps/web/src/components/layout/breadcrumbs.tsx`, `apps/web/src/app/team/page.tsx`, `apps/web/src/app/profile/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/07_07_TEAM_AND_ACCESS_MANAGEMENT.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (22/22 unit tests passed across 4 suites), `npm --workspace=apps/api run test:e2e` (13/13 e2e tests passed across 4 suites), `npm --workspace=apps/web run build` (exited 0; 11 routes including `/team` and `/profile`), live NestJS + PostgreSQL round-trip smoke test (`createdStatus: 201`, `userLoginStatus: 200`, `updatedRoleFromMe: 'MANAGER'`, `meAfterDeactivateStatus: 403`, `loginAfterDeactivateStatus: 403`).
+- **Known issues / blockers:** Live browser visual inspection of `/team` and `/profile` was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host). Password reset / self-registration flows are intentionally omitted per internal studio access rules.

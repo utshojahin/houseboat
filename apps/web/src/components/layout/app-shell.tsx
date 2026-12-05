@@ -15,6 +15,7 @@ import {
   Palette,
   RefreshCw,
   Sparkles,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -46,6 +47,7 @@ const primaryNav: NavItem[] = [
 ];
 
 const foundationNav: NavItem[] = [
+  { href: '/profile', label: 'Profile & Access', icon: UserCog },
   { href: '/design-system', label: 'Design System', icon: Palette },
 ];
 
@@ -384,7 +386,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Badge tone="info" className="hidden md:inline-flex">
                 {activeRoleLabel}
               </Badge>
-              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 py-1 pl-1.5 pr-3">
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 py-1 pl-1.5 pr-3 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
+              >
                 <span
                   aria-hidden="true"
                   className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[11px] font-semibold text-white"
@@ -394,7 +399,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="hidden text-xs font-medium text-[var(--ink-primary)] sm:inline">
                   {user.name}
                 </span>
-              </div>
+              </Link>
               <Button
                 variant="ghost"
                 size="sm"
