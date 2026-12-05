@@ -79,6 +79,18 @@ export const TASK_DUE_FILTER_OPTIONS: Array<{ value: ApiTaskDueFilter; label: st
   { value: 'NO_DUE_DATE', label: 'No due date' },
 ];
 
+export type ApiAIReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUPERSEDED';
+
+export const AI_REVIEW_STATUS_META: Record<
+  ApiAIReviewStatus,
+  { label: string; tone: BadgeTone }
+> = {
+  PENDING: { label: 'Pending review', tone: 'warning' },
+  APPROVED: { label: 'Approved', tone: 'success' },
+  REJECTED: { label: 'Rejected', tone: 'danger' },
+  SUPERSEDED: { label: 'Superseded', tone: 'neutral' },
+};
+
 export function formatShortDate(isoString: string | null | undefined): string {
   if (!isoString) return '—';
   const parsed = new Date(isoString);

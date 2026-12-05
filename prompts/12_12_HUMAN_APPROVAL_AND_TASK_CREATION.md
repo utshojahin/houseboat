@@ -1,8 +1,8 @@
 # Prompt 12 — Human approval and task creation
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 12/16  
-**Progress bar:** `[■■■■■■■■■■■□□□□□] 69%` (phase position; overall completion is tracked in `/PROGRESS.md`)
+**Progress bar:** `[■■■■■■■■■■■■□□□□] 75%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 
 ## Instructions
 

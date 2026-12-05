@@ -9,6 +9,7 @@ import { DocumentsModule } from './documents/documents.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
+import { SuggestionsModule } from './suggestions/suggestions.module';
 import { TasksModule } from './tasks/tasks.module';
 import { TeamModule } from './team/team.module';
 
@@ -31,6 +32,7 @@ import { TeamModule } from './team/team.module';
     DocumentsModule,
     DashboardModule,
     AutomationModule,
+    SuggestionsModule,
   ],
   controllers: [HealthController],
   providers: [

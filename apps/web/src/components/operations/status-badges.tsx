@@ -1,5 +1,7 @@
 import { Badge } from '@/components/ui';
 import type { BadgeTone } from '@/components/ui';
+import type { ApiAIReviewStatus } from '@/lib/enum-labels';
+import { AI_REVIEW_STATUS_META } from '@/lib/enum-labels';
 import type {
   PriorityLevel,
   ProjectStage,
@@ -69,6 +71,15 @@ export function BriefStatusBadge({ status }: { status: SyntheticBriefItem['revie
   return (
     <Badge tone={briefToneMap[status]} dot>
       {status}
+    </Badge>
+  );
+}
+
+export function AIReviewStatusBadge({ status }: { status: ApiAIReviewStatus }) {
+  const meta = AI_REVIEW_STATUS_META[status];
+  return (
+    <Badge tone={meta.tone} dot>
+      {meta.label}
     </Badge>
   );
 }
