@@ -1,6 +1,6 @@
 # Prompt 10 — n8n automation foundation
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 10/16  
 **Progress bar:** `[■■■■■■■■■□□□□□□□] 56%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

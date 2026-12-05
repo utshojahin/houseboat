@@ -1,0 +1,359 @@
+import {
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { AIJobStatus, AIReviewStatus, Prisma } from '@prisma/client';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { BriefExtractionService, BriefExtractionError } from '../ai/brief/brief-extraction.service';
+import {
+  validateBriefExtraction,
+  type BriefExtraction,
+} from '../ai/brief/brief-extraction.schema';
+import type { AuthenticatedUser } from '../auth/roles.config';
+import { loadEnvironment } from '../config/env.config';
+import { PrismaService } from '../prisma/prisma.service';
+import type { BriefJobCallbackDto } from './dto/brief-job-callback.dto';
+import type { SubmitBriefJobDto } from './dto/submit-brief-job.dto';
+import { N8N_CLIENT, type N8nWebhookClient } from './n8n-webhook.client';
+
+const SUBMITTER_SELECT = {
+  submittedBy: { select: { id: true, name: true, email: true } },
+} as const;
+
+@Injectable()
+export class AutomationService {
+  private readonly logger = new Logger(AutomationService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(N8N_CLIENT) private readonly n8nClient: N8nWebhookClient,
+    private readonly briefExtraction: BriefExtractionService,
+  ) {}
+
+  async listBriefJobs() {
+    const items = await this.prisma.aIJob.findMany({
+      orderBy: [{ createdAt: 'desc' }],
+      take: 25,
+      include: {
+        submittedBy: { select: { id: true, name: true, email: true } },
+        suggestions: {
+          select: {
+            id: true,
+            reviewStatus: true,
+            reviewedAt: true,
+          },
+        },
+      },
+    });
+    return { items };
+  }
+
+  async getBriefJob(id: string) {
+    const job = await this.prisma.aIJob.findUnique({
+      where: { id },
+      include: {
+        submittedBy: { select: { id: true, name: true, email: true } },
+        suggestions: true,
+      },
+    });
+    if (!job) {
+      throw new NotFoundException('AI job not found.');
+    }
+    return { job };
+  }
+
+  async submitBriefJob(dto: SubmitBriefJobDto, actor: AuthenticatedUser) {
+    const idempotencyKey =
+      dto.idempotencyKey ?? this.deriveIdempotencyKey(actor.id, dto.sourceName, dto.briefText);
+
+    const existing = await this.prisma.aIJob.findUnique({
+      where: { idempotencyKey },
+      include: {
+        submittedBy: { select: { id: true, name: true, email: true } },
+      },
+    });
+
+    if (existing) {
+      return {
+        job: existing,
+        duplicate: true,
+      };
+    }
+
+    const created = await this.prisma.aIJob.create({
+      data: {
+        submittedById: actor.id,
+        sourceName: dto.sourceName,
+        idempotencyKey,
+        status: AIJobStatus.PENDING,
+      },
+      include: {
+        submittedBy: { select: { id: true, name: true, email: true } },
+      },
+    });
+
+    await this.recordActivity(actor.id, created.id, 'AI_JOB_SUBMITTED', {
+      sourceName: created.sourceName,
+      idempotencyKey,
+    });
+
+    const dispatch = await this.n8nClient.dispatchBriefJob({
+      jobId: created.id,
+      idempotencyKey,
+      sourceName: dto.sourceName,
+      briefText: dto.briefText,
+      submittedById: actor.id,
+    });
+
+    let finalJob = created;
+    if (dispatch.dispatched) {
+      finalJob = await this.prisma.aIJob.update({
+        where: { id: created.id },
+        data: { status: AIJobStatus.PROCESSING },
+        include: SUBMITTER_SELECT,
+      });
+    } else if (dispatch.errorMessage) {
+      finalJob = await this.prisma.aIJob.update({
+        where: { id: created.id },
+        data: {
+          status: AIJobStatus.FAILED,
+          errorMessage: dispatch.errorMessage,
+        },
+        include: SUBMITTER_SELECT,
+      });
+    } else {
+      // n8n dispatch is disabled: process the brief inline through the AI
+      // provider abstraction so the feature works offline without n8n.
+      finalJob = await this.processBriefLocally(created, dto);
+    }
+
+    return {
+      job: finalJob,
+      duplicate: false,
+      dispatch,
+    };
+  }
+
+  async handleCallback(
+    dto: BriefJobCallbackDto,
+    providedSecret: string | undefined,
+  ) {
+    this.assertValidWebhookSecret(providedSecret);
+
+    const existing = await this.prisma.aIJob.findUnique({
+      where: { id: dto.jobId },
+    });
+    if (!existing) {
+      throw new NotFoundException('AI job not found.');
+    }
+
+    const updated = await this.prisma.aIJob.update({
+      where: { id: dto.jobId },
+      data: {
+        status: dto.status,
+        ...(dto.extractedData !== undefined
+          ? { extractedData: dto.extractedData as Prisma.InputJsonValue }
+          : {}),
+        errorMessage:
+          dto.status === AIJobStatus.FAILED
+            ? (dto.errorMessage ?? 'Workflow execution failed.')
+            : null,
+      },
+    });
+
+    await this.recordActivity(existing.submittedById, updated.id, 'AI_JOB_CALLBACK', {
+      status: updated.status,
+    });
+
+    if (
+      dto.status === AIJobStatus.COMPLETED &&
+      dto.extractedData !== undefined
+    ) {
+      await this.persistCallbackSuggestion(dto.jobId, dto.extractedData);
+    }
+
+    return { job: updated };
+  }
+
+  /**
+   * Accepts structured data produced by an external workflow (n8n + LLM),
+   * but only after strict server-side schema validation. Malformed payloads are
+   * discarded with a warning rather than trusted or executed.
+   */
+  private async persistCallbackSuggestion(
+    jobId: string,
+    extractedData: Record<string, unknown>,
+  ): Promise<void> {
+    const validation = validateBriefExtraction(extractedData);
+    if (!validation.ok) {
+      this.logger.warn(
+        `Discarded malformed callback extraction for AI job ${jobId}: ${validation.errors.join('; ')}`,
+      );
+      return;
+    }
+
+    const existingSuggestion = await this.prisma.aISuggestion.findFirst({
+      where: { aiJobId: jobId },
+      select: { id: true },
+    });
+    if (existingSuggestion) {
+      return;
+    }
+
+    const payload = this.buildSuggestionPayload(
+      validation.value,
+      undefined,
+    );
+    const suggestion = await this.prisma.aISuggestion.create({
+      data: {
+        aiJobId: jobId,
+        proposedProject: payload.proposedProject as Prisma.InputJsonValue,
+        proposedTasks: payload.proposedTasks as Prisma.InputJsonValue,
+        reviewStatus: AIReviewStatus.PENDING,
+      },
+    });
+
+    const job = await this.prisma.aIJob.findUnique({
+      where: { id: jobId },
+      select: { submittedById: true },
+    });
+    await this.recordActivity(
+      job?.submittedById ?? null,
+      jobId,
+      'AI_SUGGESTION_CREATED',
+      { suggestionId: suggestion.id, origin: 'workflow_callback' },
+    );
+  }
+
+  private async processBriefLocally(
+    created: { id: string; submittedById: string; sourceName: string },
+    dto: SubmitBriefJobDto,
+  ) {
+    try {
+      const { extraction, attempts } = await this.briefExtraction.extract({
+        sourceName: dto.sourceName,
+        briefText: dto.briefText,
+      });
+
+      const payload = this.buildSuggestionPayload(extraction, dto.sourceName);
+      const suggestion = await this.prisma.aISuggestion.create({
+        data: {
+          aiJobId: created.id,
+          proposedProject: payload.proposedProject as Prisma.InputJsonValue,
+          proposedTasks: payload.proposedTasks as Prisma.InputJsonValue,
+          reviewStatus: AIReviewStatus.PENDING,
+        },
+      });
+
+      const job = await this.prisma.aIJob.update({
+        where: { id: created.id },
+        data: {
+          status: AIJobStatus.COMPLETED,
+          extractedData: extraction as unknown as Prisma.InputJsonValue,
+          errorMessage: null,
+        },
+        include: SUBMITTER_SELECT,
+      });
+
+      await this.recordActivity(created.submittedById, created.id, 'AI_JOB_COMPLETED', {
+        attempts,
+        suggestionId: suggestion.id,
+      });
+
+      return job;
+    } catch (error) {
+      const isExtractionError = error instanceof BriefExtractionError;
+      const safeMessage = isExtractionError
+        ? error.safeMessage
+        : 'AI processing failed unexpectedly.';
+      this.logger.warn(
+        `Local brief processing failed for AI job ${created.id}: ${isExtractionError ? error.code : 'UNKNOWN'}`,
+      );
+
+      const job = await this.prisma.aIJob.update({
+        where: { id: created.id },
+        data: {
+          status: AIJobStatus.FAILED,
+          errorMessage: safeMessage,
+        },
+        include: SUBMITTER_SELECT,
+      });
+
+      await this.recordActivity(created.submittedById, created.id, 'AI_JOB_FAILED', {
+        code: isExtractionError ? error.code : 'UNKNOWN',
+      });
+
+      return job;
+    }
+  }
+
+  private buildSuggestionPayload(
+    extraction: BriefExtraction,
+    sourceName: string | undefined,
+  ): { proposedProject: Record<string, unknown>; proposedTasks: Record<string, unknown> } {
+    return {
+      proposedProject: {
+        title: extraction.projectTitle,
+        priority: extraction.priority,
+        summary: extraction.summary,
+        clientRequirements: extraction.clientRequirements,
+        objectives: extraction.objectives,
+        deliverables: extraction.deliverables,
+        assumptions: extraction.assumptions,
+        risks: extraction.risks,
+        ...(sourceName ? { sourceName } : {}),
+      },
+      proposedTasks: {
+        milestones: extraction.proposedMilestones,
+        tasks: extraction.draftTasks,
+      },
+    };
+  }
+
+  private assertValidWebhookSecret(providedSecret: string | undefined): void {
+    const expected = loadEnvironment().n8nWebhookSecret;
+    if (!providedSecret) {
+      throw new UnauthorizedException('Missing webhook secret.');
+    }
+
+    const providedBuf = Buffer.from(providedSecret);
+    const expectedBuf = Buffer.from(expected);
+
+    if (
+      providedBuf.length !== expectedBuf.length ||
+      !timingSafeEqual(providedBuf, expectedBuf)
+    ) {
+      throw new UnauthorizedException('Invalid webhook secret.');
+    }
+  }
+
+  private deriveIdempotencyKey(
+    actorId: string,
+    sourceName: string,
+    briefText: string,
+  ): string {
+    return createHash('sha256')
+      .update(`${actorId}:${sourceName}:${briefText}`)
+      .digest('hex');
+  }
+
+  private async recordActivity(
+    actorId: string | null,
+    jobId: string,
+    action: string,
+    metadata: Prisma.InputJsonValue,
+  ): Promise<void> {
+    await this.prisma.activityLog.create({
+      data: {
+        actorId,
+        entityType: 'AIJob',
+        entityId: jobId,
+        action,
+        metadata,
+      },
+    });
+  }
+}

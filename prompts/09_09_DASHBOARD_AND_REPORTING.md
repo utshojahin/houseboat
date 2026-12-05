@@ -1,6 +1,6 @@
 # Prompt 09 — Dashboard and reporting
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 9/16  
 **Progress bar:** `[■■■■■■■■□□□□□□□□] 50%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

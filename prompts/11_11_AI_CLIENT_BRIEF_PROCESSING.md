@@ -1,6 +1,6 @@
 # Prompt 11 — AI client-brief processing
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 11/16  
 **Progress bar:** `[■■■■■■■■■■□□□□□□] 62%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

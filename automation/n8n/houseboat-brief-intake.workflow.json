@@ -1,0 +1,163 @@
+{
+  "name": "HouseBoat — Client Brief Intake Foundation (Phase 10)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "houseboat-brief-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "11111111-aaaa-4111-8111-000000000001",
+      "name": "Brief Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "houseboat-brief-intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "const headers = $input.first().json.headers || {};\nconst body = $input.first().json.body || {};\nconst expectedSecret = $env.N8N_WEBHOOK_SECRET || '';\nconst providedSecret = headers['x-houseboat-webhook-secret'] || '';\n\nconst errors = [];\nif (!expectedSecret || providedSecret !== expectedSecret) {\n  errors.push('Unauthorized webhook secret.');\n}\nif (!body.jobId || typeof body.jobId !== 'string') {\n  errors.push('Missing jobId.');\n}\nif (!body.sourceName || typeof body.sourceName !== 'string') {\n  errors.push('Missing sourceName.');\n}\nif (!body.briefText || typeof body.briefText !== 'string' || body.briefText.trim().length < 20) {\n  errors.push('briefText must be at least 20 characters.');\n}\nif (!body.idempotencyKey || typeof body.idempotencyKey !== 'string') {\n  errors.push('Missing idempotencyKey.');\n}\n\nreturn [{\n  json: {\n    valid: errors.length === 0,\n    statusCode: errors.includes('Unauthorized webhook secret.') ? 401 : 400,\n    errors,\n    jobId: body.jobId || null,\n    idempotencyKey: body.idempotencyKey || null,\n    sourceName: body.sourceName || null,\n    briefText: body.briefText || null\n  }\n}];"
+      },
+      "id": "11111111-aaaa-4111-8111-000000000002",
+      "name": "Validate Brief Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.valid}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "11111111-aaaa-4111-8111-000000000003",
+      "name": "Is Valid Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: false, errors: $json.errors } }}",
+        "options": {
+          "responseCode": "={{$json.statusCode}}"
+        }
+      },
+      "id": "11111111-aaaa-4111-8111-000000000004",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 440]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: true, jobId: $json.jobId, status: 'PROCESSING' } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "11111111-aaaa-4111-8111-000000000005",
+      "name": "Acknowledge Traceable Job",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.HOUSEBOAT_API_BASE_URL}}/api/v1/automation/callbacks/brief-job",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-houseboat-webhook-secret",
+              "value": "={{$env.N8N_WEBHOOK_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jobId: $('Validate Brief Payload').item.json.jobId, status: 'COMPLETED', extractedData: { sourceName: $('Validate Brief Payload').item.json.sourceName, intakeVerified: true } } }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "11111111-aaaa-4111-8111-000000000006",
+      "name": "Callback HouseBoat API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 200],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Brief Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Brief Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Brief Payload": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Payload": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Traceable Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Traceable Job": {
+      "main": [
+        [
+          {
+            "node": "Callback HouseBoat API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

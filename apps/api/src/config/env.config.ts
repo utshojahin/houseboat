@@ -11,6 +11,16 @@ export interface AppEnvironment {
   devSeedPassword: string;
   storageLocalPath: string;
   maxUploadSizeBytes: number;
+  n8nDispatchEnabled: boolean;
+  n8nWebhookBaseUrl: string;
+  n8nBriefWebhookPath: string;
+  n8nWebhookSecret: string;
+  llmProvider: string;
+  llmApiKey: string;
+  llmBaseUrl: string;
+  llmModel: string;
+  llmTimeoutMs: number;
+  aiMaxBriefChars: number;
 }
 
 const logger = new Logger('EnvConfig');
@@ -80,5 +90,29 @@ export function loadEnvironment(): AppEnvironment {
       Math.max(1, Number(process.env.MAX_UPLOAD_SIZE_MB ?? '10') || 10) *
       1024 *
       1024,
+    n8nDispatchEnabled: process.env.N8N_DISPATCH_ENABLED === 'true',
+    n8nWebhookBaseUrl: (
+      process.env.N8N_WEBHOOK_BASE_URL?.trim() || 'http://localhost:5678'
+    ).replace(/\/$/, ''),
+    n8nBriefWebhookPath:
+      process.env.N8N_BRIEF_WEBHOOK_PATH?.trim() ||
+      '/webhook/houseboat-brief-intake',
+    n8nWebhookSecret:
+      process.env.N8N_WEBHOOK_SECRET?.trim() ||
+      'houseboat-local-dev-webhook-secret',
+    llmProvider: (process.env.LLM_PROVIDER ?? 'synthetic').trim().toLowerCase(),
+    llmApiKey: process.env.LLM_API_KEY?.trim() || '',
+    llmBaseUrl: (
+      process.env.LLM_BASE_URL?.trim() || 'https://api.openai.com/v1'
+    ).replace(/\/$/, ''),
+    llmModel: process.env.LLM_MODEL?.trim() || 'gpt-4o-mini',
+    llmTimeoutMs: Math.max(
+      1000,
+      Number(process.env.LLM_TIMEOUT_MS ?? '30000') || 30000,
+    ),
+    aiMaxBriefChars: Math.max(
+      1000,
+      Number(process.env.AI_MAX_BRIEF_CHARS ?? '20000') || 20000,
+    ),
   };
 }

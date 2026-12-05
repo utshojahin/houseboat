@@ -4,7 +4,7 @@ Run prompts **one at a time and in numerical order**. Never paste the whole prom
 
 Each prompt reads the six files in `context/`, works on one bounded phase, checks acceptance criteria, and updates this index plus `/PROGRESS.md`.
 
-**Overall progress:** `[■■■■■□□□□□] 50%` (8/16 prompts complete)
+**Overall progress:** `[■■■■■■■□□□] 70%` (11/16 prompts complete)
 
 | # | Prompt | Status |
 |---:|---|---|
@@ -16,9 +16,9 @@ Each prompt reads the six files in `context/`, works on one bounded phase, check
 | 06 | [Tasks and assignments](06_06_TASKS_AND_ASSIGNMENTS.md) | DONE |
 | 07 | [Team and access management](07_07_TEAM_AND_ACCESS_MANAGEMENT.md) | DONE |
 | 08 | [Project documents and digital assets](08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md) | DONE |
-| 09 | [Dashboard and reporting](09_09_DASHBOARD_AND_REPORTING.md) | TODO |
-| 10 | [n8n automation foundation](10_10_N8N_AUTOMATION_FOUNDATION.md) | TODO |
-| 11 | [AI client-brief processing](11_11_AI_CLIENT_BRIEF_PROCESSING.md) | TODO |
+| 09 | [Dashboard and reporting](09_09_DASHBOARD_AND_REPORTING.md) | DONE |
+| 10 | [n8n automation foundation](10_10_N8N_AUTOMATION_FOUNDATION.md) | DONE |
+| 11 | [AI client-brief processing](11_11_AI_CLIENT_BRIEF_PROCESSING.md) | DONE |
 | 12 | [Human approval and task creation](12_12_HUMAN_APPROVAL_AND_TASK_CREATION.md) | TODO |
 | 13 | [End-to-end integration](13_13_END_TO_END_INTEGRATION.md) | TODO |
 | 14 | [Testing, security and quality](14_14_TESTING_SECURITY_AND_QUALITY.md) | TODO |

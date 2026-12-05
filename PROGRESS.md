@@ -1,9 +1,9 @@
 # Build Progress
 
-**Overall:** `[■■■■■□□□□□] 50%` (8/16 prompts complete)  
-**Current phase:** 08 Project documents and digital assets (DONE)  
-**Last completed prompt:** `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`  
-**Next prompt:** `prompts/09_09_DASHBOARD_AND_REPORTING.md`
+**Overall:** `[■■■■■■■□□□] 70%` (11/16 prompts complete)  
+**Current phase:** 11 AI client-brief processing (DONE)  
+**Last completed prompt:** `prompts/11_11_AI_CLIENT_BRIEF_PROCESSING.md`  
+**Next prompt:** `prompts/12_12_HUMAN_APPROVAL_AND_TASK_CREATION.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
@@ -14,9 +14,9 @@
 - [x] 06 Tasks and assignments
 - [x] 07 Team and access management
 - [x] 08 Documents and digital assets
-- [ ] 09 Dashboard and reporting
-- [ ] 10 Automation foundation with n8n
-- [ ] 11 AI client-brief processing
+- [x] 09 Dashboard and reporting
+- [x] 10 Automation foundation with n8n
+- [x] 11 AI client-brief processing
 - [ ] 12 Human approval and task creation
 - [ ] 13 Integration and end-to-end workflow
 - [ ] 14 Testing, security and quality
@@ -75,3 +75,18 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/package.json`, `apps/api/src/config/env.config.ts`, `apps/api/src/documents/**`, `apps/api/src/app.module.ts`, `apps/api/test/documents.e2e-spec.ts`, `apps/web/src/lib/documents-api.ts`, `apps/web/src/components/documents/project-documents-panel.tsx`, `apps/web/src/app/projects/[id]/page.tsx`, `package-lock.json`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/08_08_DOCUMENTS_AND_DIGITAL_ASSETS.md`
 - **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (28/28 unit tests passed across 5 suites), `npm --workspace=apps/api run test:e2e` (16/16 e2e tests passed across 5 suites), `npm --workspace=apps/web run build` (exited 0; 11 routes), live NestJS + PostgreSQL + private storage round-trip smoke test (`uploadStatus: 201`, `downloadStatus: 200`, `bytesMatch: true`, `nosniff: 'nosniff'`).
 - **Known issues / blockers:** Local private storage (`STORAGE_LOCAL_PATH`) is configured for local development; production object storage (e.g. S3-compatible private bucket behind `STORAGE_PROVIDER`) should be wired before production deployment if multi-instance hosting is used. Live browser preview/download UI check was not run via Chrome DevTools (`DevToolsActivePort` unavailable).
+
+## Phase 09 log
+- **Changed files:** `apps/api/src/dashboard/**`, `apps/api/src/app.module.ts`, `apps/api/test/dashboard.e2e-spec.ts`, `apps/web/src/lib/dashboard-api.ts`, `apps/web/src/app/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/09_09_DASHBOARD_AND_REPORTING.md`
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (30/30 unit tests passed across 6 suites), `npm --workspace=apps/api run test:e2e` (17/17 e2e tests passed across 6 suites), `npm --workspace=apps/web run build` (exited 0; 11 routes), live NestJS + PostgreSQL dashboard smoke test (`status: 200`, `activeProjectsCount: 3`, `openTasksCount: 2`, `overdueTasksCount: 1`, `upcomingDeadlinesCount: 1`, `pendingSuggestionsCount: 1`).
+- **Known issues / blockers:** Live browser screenshot verification of `/` was not executed via Chrome DevTools (`DevToolsActivePort` unavailable on host).
+
+## Phase 10 log
+- **Changed files:** `.env.example`, `apps/api/src/config/env.config.ts`, `apps/api/src/automation/**`, `apps/api/src/app.module.ts`, `apps/api/test/automation.e2e-spec.ts`, `automation/n8n/houseboat-brief-intake.workflow.json`, `automation/n8n/test-webhook.mjs`, `docs/N8N_AUTOMATION.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/10_10_N8N_AUTOMATION_FOUNDATION.md` (plus local gitignored `.env` and `apps/api/.env`).
+- **Commands/tests:** `npm run typecheck` (exited 0), `npm run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0), `npm run test` (35/35 unit tests passed across 7 suites), `npm --workspace=apps/api run test:e2e` (19/19 e2e tests passed across 7 suites), workflow JSON parse check (`Workflow JSON valid`), live NestJS + PostgreSQL + local HTTP webhook round-trip smoke test (`firstStatus: 201`, `jobStatusAfterDispatch: 'PROCESSING'`, `webhookReceived: 1`, `duplicateFlag: true`, `badCbStatus: 401`, `goodCbStatus: 200`, `finalJobStatus: 'COMPLETED'`).
+- **Known issues / blockers:** No live n8n server is running on the host (`N8N_DISPATCH_ENABLED=false` by default for offline dev); workflow JSON is exported for import into an n8n instance.
+
+## Phase 11 log
+- **Changed files:** `apps/api/src/config/env.config.ts`, `apps/api/src/ai/llm/llm-provider.ts`, `apps/api/src/ai/llm/synthetic-llm.provider.ts`, `apps/api/src/ai/llm/openai-compatible-llm.provider.ts`, `apps/api/src/ai/brief/brief-prompt.ts`, `apps/api/src/ai/brief/brief-extraction.dto.ts`, `apps/api/src/ai/brief/brief-extraction.schema.ts`, `apps/api/src/ai/brief/brief-extraction.service.ts`, `apps/api/src/ai/brief/brief-extraction.service.spec.ts`, `apps/api/src/ai/brief/__fixtures__/synthetic-briefs.ts`, `apps/api/src/ai/ai.module.ts`, `apps/api/src/automation/automation.service.ts`, `apps/api/src/automation/automation.module.ts`, `apps/api/src/automation/automation.service.spec.ts`, `.env.example`, `docs/AI_BRIEF_PROCESSING.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/11_11_AI_CLIENT_BRIEF_PROCESSING.md`
+- **Commands/tests:** `npm --workspace=apps/api run typecheck` (exited 0), `npm --workspace=apps/api run test` (44/44 unit tests passed across 8 suites), `npm --workspace=apps/api run test:e2e` (19/19 e2e tests passed across 7 suites), `npm --workspace=apps/api run lint` (exited 0), `npm --workspace=apps/api run build` (exited 0).
+- **Known issues / blockers:** Online LLM provider (`OpenAiCompatibleLlmProvider`) requires `LLM_API_KEY` and is not exercised in CI; the default offline `SyntheticLlmProvider` is deterministic and used for all tests. Phase 11 creates only `AISuggestion` rows in `PENDING` state — no `Project`/`Task` business records are created until explicit approval in Phase 12.
