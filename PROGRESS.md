@@ -1,9 +1,9 @@
 # Build Progress
 
-**Overall:** `[■■■■■■■■□□] 80%` (12/16 prompts complete)  
-**Current phase:** 12 Human approval and task creation (DONE)  
-**Last completed prompt:** `prompts/12_12_HUMAN_APPROVAL_AND_TASK_CREATION.md`  
-**Next prompt:** `prompts/13_13_END_TO_END_INTEGRATION.md`
+**Overall:** `[■■■■■■■■■□] 90%` (13/16 prompts complete)  
+**Current phase:** 13 End-to-end integration (DONE)  
+**Last completed prompt:** `prompts/13_13_END_TO_END_INTEGRATION.md`  
+**Next prompt:** `prompts/14_14_TESTING_SECURITY_AND_QUALITY.md`
 
 ## Prompt checklist
 - [x] 01 Repository audit and setup
@@ -18,7 +18,7 @@
 - [x] 10 Automation foundation with n8n
 - [x] 11 AI client-brief processing
 - [x] 12 Human approval and task creation
-- [ ] 13 Integration and end-to-end workflow
+- [x] 13 Integration and end-to-end workflow
 - [ ] 14 Testing, security and quality
 - [ ] 15 Deployment and handover
 - [ ] 16 Internship report evidence pack
@@ -95,3 +95,8 @@ After each prompt, update this file and `prompts/00_PROMPT_INDEX.md`:
 - **Changed files:** `apps/api/src/suggestions/dto/approve-suggestion.dto.ts`, `apps/api/src/suggestions/dto/reject-suggestion.dto.ts`, `apps/api/src/suggestions/dto/list-suggestions.query.dto.ts`, `apps/api/src/suggestions/suggestions.service.ts`, `apps/api/src/suggestions/suggestions.controller.ts`, `apps/api/src/suggestions/suggestions.module.ts`, `apps/api/src/suggestions/suggestions.service.spec.ts`, `apps/api/src/app.module.ts`, `apps/api/test/suggestions.e2e-spec.ts`, `apps/web/src/lib/enum-labels.ts`, `apps/web/src/lib/suggestions-api.ts`, `apps/web/src/components/operations/status-badges.tsx`, `apps/web/src/components/suggestions/suggestion-review-dialog.tsx`, `apps/web/src/app/ai-briefs/page.tsx`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/12_12_HUMAN_APPROVAL_AND_TASK_CREATION.md`
 - **Commands/tests:** `npm --workspace=apps/api run typecheck` (exited 0), `npm --workspace=apps/api run test` (54/54 unit tests passed across 9 suites), `npm --workspace=apps/api run test:e2e` (24/24 e2e tests passed across 8 suites, including new `test/suggestions.e2e-spec.ts`), `npm --workspace=apps/web run typecheck` (exited 0), `npm --workspace=apps/web run lint` (exited 0), `npm --workspace=apps/web run build` (exited 0; 10 routes including `/ai-briefs`).
 - **Known issues / blockers:** Approval is the only path that turns an `AISuggestion` into business records, and it runs exclusively through `ProjectsService`/`TasksService`. Duplicate approvals are prevented by an atomic `updateMany({ where: { id, reviewStatus: PENDING } })` claim; a failure after claiming triggers a best-effort rollback (delete the created project, release the claim back to `PENDING`). The review screen is a single-dialog flow with editable project fields, milestones and tasks plus an inline rejection mode. Live browser visual check of `/ai-briefs` was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host).
+
+## Phase 13 log
+- **Changed files:** `apps/api/prisma/schema.prisma` (`AIJob.correlationId` + index), `apps/api/prisma/migrations/20261205142921_add_ai_job_correlation_id/migration.sql`, `apps/api/src/common/context/request-context.ts`, `apps/api/src/common/middleware/request-id.middleware.ts`, `apps/api/src/app.module.ts`, `apps/api/src/automation/automation.service.ts`, `apps/api/src/suggestions/suggestions.service.ts`, `apps/api/test/integration.e2e-spec.ts`, `docs/END_TO_END_INTEGRATION.md`, `PROGRESS.md`, `prompts/00_PROMPT_INDEX.md`, `prompts/13_13_END_TO_END_INTEGRATION.md`
+- **Commands/tests:** `npm --workspace=apps/api run typecheck` (exited 0), `npm --workspace=apps/api run lint` (exited 0), `npm --workspace=apps/api run test` (54/54 unit tests across 9 suites), `npm --workspace=apps/api run test:e2e` (28/28 e2e tests across 9 suites, including new `test/integration.e2e-spec.ts`), `npm --workspace=apps/web run typecheck` (exited 0), `npm --workspace=apps/web run lint` (exited 0), `npx prisma migrate status` (`Database schema is up to date!`, 2 migrations applied).
+- **Known issues / blockers:** The end-to-end happy path and failure paths are exercised over HTTP with a stateful in-memory Prisma stand-in (no live n8n server or external LLM needed); a live browser walkthrough of the flow was not run via Chrome DevTools (`DevToolsActivePort` unavailable on host). Correlation id is carried on `AIJob.correlationId` and `ActivityLog.metadata.correlationId`; logs are suffixed `[req:<id>]` and never contain brief text or document contents.

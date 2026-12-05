@@ -1,6 +1,6 @@
 # Prompt 13 — End-to-end integration
 
-**Progress:** TODO  
+**Progress:** DONE  
 **Project phase:** 13/16  
 **Progress bar:** `[■■■■■■■■■■■■□□□□] 75%` (phase position; overall completion is tracked in `/PROGRESS.md`)
 

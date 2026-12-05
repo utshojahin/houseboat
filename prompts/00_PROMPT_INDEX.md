@@ -4,7 +4,7 @@ Run prompts **one at a time and in numerical order**. Never paste the whole prom
 
 Each prompt reads the six files in `context/`, works on one bounded phase, checks acceptance criteria, and updates this index plus `/PROGRESS.md`.
 
-**Overall progress:** `[■■■■■■■■□□] 80%` (12/16 prompts complete)
+**Overall progress:** `[■■■■■■■■■□] 90%` (13/16 prompts complete)
 
 | # | Prompt | Status |
 |---:|---|---|
@@ -20,7 +20,7 @@ Each prompt reads the six files in `context/`, works on one bounded phase, check
 | 10 | [n8n automation foundation](10_10_N8N_AUTOMATION_FOUNDATION.md) | DONE |
 | 11 | [AI client-brief processing](11_11_AI_CLIENT_BRIEF_PROCESSING.md) | DONE |
 | 12 | [Human approval and task creation](12_12_HUMAN_APPROVAL_AND_TASK_CREATION.md) | DONE |
-| 13 | [End-to-end integration](13_13_END_TO_END_INTEGRATION.md) | TODO |
+| 13 | [End-to-end integration](13_13_END_TO_END_INTEGRATION.md) | DONE |
 | 14 | [Testing, security and quality](14_14_TESTING_SECURITY_AND_QUALITY.md) | TODO |
 | 15 | [Deployment and handover](15_15_DEPLOYMENT_AND_HANDOVER.md) | TODO |
 | 16 | [Internship report evidence pack](16_16_INTERNSHIP_REPORT_EVIDENCE_PACK.md) | TODO |

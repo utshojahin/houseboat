@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { AIReviewStatus, PriorityLevel, Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/roles.config';
+import { getRequestId } from '../common/context/request-context';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProjectsService } from '../projects/projects.service';
 import { TasksService } from '../tasks/tasks.service';
@@ -305,13 +306,19 @@ export class SuggestionsService {
     action: string,
     metadata: Prisma.InputJsonValue,
   ): Promise<void> {
+    const correlationId = getRequestId();
+    const enriched: Prisma.InputJsonValue =
+      correlationId && typeof metadata === 'object' && metadata !== null && !Array.isArray(metadata)
+        ? { ...(metadata as Record<string, unknown>), correlationId }
+        : metadata;
+
     await this.prisma.activityLog.create({
       data: {
         actorId,
         entityType: 'AISuggestion',
         entityId: suggestionId,
         action,
-        metadata,
+        metadata: enriched,
       },
     });
   }

@@ -202,6 +202,7 @@ model AIJob {
   submittedById  String      @map("submitted_by_id") @db.Uuid
   sourceName     String      @map("source_name") @db.VarChar(255)
   idempotencyKey String?     @unique @map("idempotency_key") @db.VarChar(128)
+  correlationId  String?     @map("correlation_id") @db.VarChar(128)
   status         AIJobStatus @default(PENDING)
   extractedData  Json?       @map("extracted_data")
   errorMessage   String?     @map("error_message") @db.Text
@@ -214,6 +215,7 @@ model AIJob {
   @@index([submittedById])
   @@index([status])
   @@index([createdAt])
+  @@index([correlationId])
   @@map("ai_jobs")
 }
 

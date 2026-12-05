@@ -13,6 +13,7 @@ import {
   type BriefExtraction,
 } from '../ai/brief/brief-extraction.schema';
 import type { AuthenticatedUser } from '../auth/roles.config';
+import { correlationSuffix, getRequestId } from '../common/context/request-context';
 import { loadEnvironment } from '../config/env.config';
 import { PrismaService } from '../prisma/prisma.service';
 import type { BriefJobCallbackDto } from './dto/brief-job-callback.dto';
@@ -77,6 +78,9 @@ export class AutomationService {
     });
 
     if (existing) {
+      this.logger.log(
+        `Duplicate brief job submission for key ${idempotencyKey} (existing job ${existing.id})${correlationSuffix()}`,
+      );
       return {
         job: existing,
         duplicate: true,
@@ -88,12 +92,17 @@ export class AutomationService {
         submittedById: actor.id,
         sourceName: dto.sourceName,
         idempotencyKey,
+        correlationId: getRequestId() ?? null,
         status: AIJobStatus.PENDING,
       },
       include: {
         submittedBy: { select: { id: true, name: true, email: true } },
       },
     });
+
+    this.logger.log(
+      `Accepted brief job ${created.id} (source="${created.sourceName}", actor=${actor.id})${correlationSuffix()}`,
+    );
 
     await this.recordActivity(actor.id, created.id, 'AI_JOB_SUBMITTED', {
       sourceName: created.sourceName,
@@ -110,12 +119,16 @@ export class AutomationService {
 
     let finalJob = created;
     if (dispatch.dispatched) {
+      this.logger.log(`Dispatched brief job ${created.id} to n8n${correlationSuffix()}`);
       finalJob = await this.prisma.aIJob.update({
         where: { id: created.id },
         data: { status: AIJobStatus.PROCESSING },
         include: SUBMITTER_SELECT,
       });
     } else if (dispatch.errorMessage) {
+      this.logger.warn(
+        `n8n dispatch failed for brief job ${created.id}: ${dispatch.errorMessage}${correlationSuffix()}`,
+      );
       finalJob = await this.prisma.aIJob.update({
         where: { id: created.id },
         data: {
@@ -149,6 +162,10 @@ export class AutomationService {
     if (!existing) {
       throw new NotFoundException('AI job not found.');
     }
+
+    this.logger.log(
+      `Received brief job callback for ${dto.jobId} (status=${dto.status})${correlationSuffix()}`,
+    );
 
     const updated = await this.prisma.aIJob.update({
       where: { id: dto.jobId },
@@ -220,6 +237,9 @@ export class AutomationService {
       where: { id: jobId },
       select: { submittedById: true },
     });
+    this.logger.log(
+      `Persisted suggestion ${suggestion.id} from workflow callback for AI job ${jobId}${correlationSuffix()}`,
+    );
     await this.recordActivity(
       job?.submittedById ?? null,
       jobId,
@@ -261,7 +281,12 @@ export class AutomationService {
       await this.recordActivity(created.submittedById, created.id, 'AI_JOB_COMPLETED', {
         attempts,
         suggestionId: suggestion.id,
+        origin: 'local_processing',
       });
+
+      this.logger.log(
+        `Completed local brief processing for AI job ${created.id} (suggestion ${suggestion.id}, attempts=${attempts})${correlationSuffix()}`,
+      );
 
       return job;
     } catch (error) {
@@ -270,7 +295,7 @@ export class AutomationService {
         ? error.safeMessage
         : 'AI processing failed unexpectedly.';
       this.logger.warn(
-        `Local brief processing failed for AI job ${created.id}: ${isExtractionError ? error.code : 'UNKNOWN'}`,
+        `Local brief processing failed for AI job ${created.id}: ${isExtractionError ? error.code : 'UNKNOWN'}${correlationSuffix()}`,
       );
 
       const job = await this.prisma.aIJob.update({
@@ -346,13 +371,22 @@ export class AutomationService {
     action: string,
     metadata: Prisma.InputJsonValue,
   ): Promise<void> {
+    // Attach the request correlation id so every AI-related activity record can
+    // be traced back to the originating request (and, for callbacks, stitched
+    // together by the caller via the x-request-id header).
+    const correlationId = getRequestId();
+    const enriched: Prisma.InputJsonValue =
+      correlationId && typeof metadata === 'object' && metadata !== null && !Array.isArray(metadata)
+        ? { ...(metadata as Record<string, unknown>), correlationId }
+        : metadata;
+
     await this.prisma.activityLog.create({
       data: {
         actorId,
         entityType: 'AIJob',
         entityId: jobId,
         action,
-        metadata,
+        metadata: enriched,
       },
     });
   }
